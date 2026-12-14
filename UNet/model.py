@@ -141,6 +141,12 @@ class Image2Mesh(nn.Module):
         self.register_buffer("onehot", F.one_hot(labels, n_struct).float())
 
         self.cnn = ResidualUNet(n_struct + 1)
+        # Orientation head: tells whether the input image is mirrored (landmark #1 right of #2) compared with
+        # the training orientation. It looks at the deepest encoder features on a coarse 4x4 grid, so left/right
+        # layout information is kept (global pooling would throw it away).
+        self.orient_head = nn.Sequential(
+            nn.AdaptiveAvgPool2d(4), nn.Flatten(), nn.Dropout(0.3),
+            nn.Linear(self.cnn.channels[5] * 16, 64), nn.ReLU(), nn.Linear(64, 1))
         self.aggregate_indices = aggregate_indices
         self.n_euler_steps = n_euler_steps
         self.embed = ResidualGraphBlock(2 + n_struct, graph_channels[0])
@@ -149,8 +155,9 @@ class Image2Mesh(nn.Module):
                          sum(self.cnn.channels[j] for j in idx))
              for i, idx in enumerate(aggregate_indices)])
 
-    def forward(self, image):
-        """Returns (vertices of [template, stage 1, ..., stage N], list of segmentation logits)."""
+    def forward(self, image, with_orient=False):
+        """Returns (vertices of [template, stage 1, ..., stage N], list of segmentation logits).
+        With with_orient=True a third value is returned: the orientation logit (B,), > 0 means "mirrored"."""
         B = image.shape[0]
         feats, segs = self.cnn(image)
         v = self.template.expand(B, -1, -1)
@@ -161,4 +168,36 @@ class Image2Mesh(nn.Module):
             v, latent = stage([feats[j] for j in idx], v, latent,
                               self.adj, self.d_inv, self.n_euler_steps)
             outputs.append(v)
+        if with_orient:
+            return outputs, segs, self.orient_head(feats[5]).squeeze(1)
         return outputs, segs
+
+    def orientation_logit(self, image):
+        """Orientation logit only (runs just the image network). > 0 means "mirrored"."""
+        feats, _ = self.cnn(image)
+        return self.orient_head(feats[5]).squeeze(1)
+
+    @torch.no_grad()
+    def predict_oriented(self, image):
+        """Mesh for images of unknown orientation. image: (B,1,S,S) letterboxed and normalized.
+
+        Mirrored images are flipped back, passed through the mesh network and the result is mirrored again,
+        so the vertices are in the frame of the INPUT image (vertex i keeps its anatomical meaning).
+        Returns (vertices (B,V,2) in [-1,1], probability of "mirrored" (B,)).
+        """
+        outputs, _, logit = self(image, with_orient=True)
+        verts, p = outputs[-1], torch.sigmoid(logit.float())
+        mirrored = p > 0.5
+        if mirrored.any():
+            flipped = self(image[mirrored].flip(-1))[0][-1]   # mesh in the frame of the flipped image
+            verts = verts.clone()
+            verts[mirrored] = flipped * flipped.new_tensor([-1.0, 1.0])  # x -> -x: back to the input frame
+        return verts, p
+
+
+def load_checkpoint(path, device="cpu"):
+    """Build Image2Mesh from a checkpoint written by train.py. Returns (model in eval mode, checkpoint dict)."""
+    ck = torch.load(path, map_location="cpu")
+    model = Image2Mesh(ck["model"]["template"], ck["edges"], ck["labels"], n_euler_steps=ck["euler_steps"])
+    model.load_state_dict(ck["model"])
+    return model.to(device).eval(), ck

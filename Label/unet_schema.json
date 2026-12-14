@@ -1,0 +1,78 @@
+{
+  "rule": "Place the landmarks in the order shown on the reference map (dots ● and stars ★ are all landmarks). Click a point on the map to choose which one to place next; drag a placed point to adjust.",
+  "template_size": [1280, 1082],
+  "symmetry_axis_y": 541,
+  "sequence": "group-left-to-right",
+  "structures": [
+    {"name": "Brain outline", "color": "#c27bff", "closed": true, "verts_per_segment": 4, "outer": true,
+     "points": [
+       {"kind": "dot", "xy": [666, 87]},
+       {"kind": "dot", "xy": [874, 122]},
+       {"kind": "dot", "xy": [1049, 187]},
+       {"kind": "dot", "xy": [1212, 407]},
+       {"kind": "star", "xy": [1230, 541]},
+       {"kind": "dot", "xy": [1212, 675]},
+       {"kind": "dot", "xy": [1049, 895]},
+       {"kind": "dot", "xy": [874, 960]},
+       {"kind": "dot", "xy": [666, 995]},
+       {"kind": "dot", "xy": [379, 961]},
+       {"kind": "dot", "xy": [142, 843]},
+       {"kind": "dot", "xy": [27, 541]},
+       {"kind": "dot", "xy": [142, 239]},
+       {"kind": "dot", "xy": [379, 121]}
+     ]},
+    {"name": "Left short line", "color": "#e0e0e0", "closed": false, "verts_per_segment": 1, "outer": false,
+     "points": [
+       {"kind": "dot", "xy": [140, 541]},
+       {"kind": "dot", "xy": [258, 541]}
+     ]},
+    {"name": "Left upper arc", "color": "#ff8a3d", "closed": false, "verts_per_segment": 1, "outer": false,
+     "points": [
+       {"kind": "dot", "xy": [262, 481]},
+       {"kind": "star", "xy": [319, 501]},
+       {"kind": "dot", "xy": [368, 515]}
+     ]},
+    {"name": "Left lower arc", "color": "#ffc83d", "closed": false, "verts_per_segment": 1, "outer": false,
+     "points": [
+       {"kind": "dot", "xy": [262, 601]},
+       {"kind": "star", "xy": [319, 581]},
+       {"kind": "dot", "xy": [368, 567]}
+     ]},
+    {"name": "Center structure", "color": "#37d67a", "closed": false, "verts_per_segment": 1, "strokes": [[0, 1, 2, 3, 4, 5, 6, 7, 8], [9, 4, 10]], "migrate_from": [{"name": "Center structure", "index_map": [9, 10, 0, null, 1, 2, 3, 4, 5, 6, 7, null, 8]}, {"name": "Midline", "index_map": [9, 10]}, {"name": "Center upper hook", "index_map": [null, null, 0]}, {"name": "Center lower hook", "index_map": [null, null, 8]}, {"name": "Center bracket", "index_map": [1, 2, 3, 4, 5, 6, 7]}], "outer": false,
+     "points": [
+       {"kind": "star", "xy": [658, 365]},
+       {"kind": "dot", "xy": [713, 430]},
+       {"kind": "dot", "xy": [834, 438]},
+       {"kind": "star", "xy": [858, 495]},
+       {"kind": "dot", "xy": [857, 541]},
+       {"kind": "star", "xy": [858, 587]},
+       {"kind": "dot", "xy": [834, 644]},
+       {"kind": "dot", "xy": [713, 652]},
+       {"kind": "star", "xy": [658, 717]},
+       {"kind": "dot", "xy": [418, 541]},
+       {"kind": "dot", "xy": [888, 541]}
+     ]},
+    {"name": "Right bracket", "color": "#48a7ff", "closed": false, "verts_per_segment": 1, "outer": false,
+     "points": [
+       {"kind": "dot", "xy": [875, 279]},
+       {"kind": "star", "xy": [982, 409]},
+       {"kind": "dot", "xy": [1110, 413]},
+       {"kind": "star", "xy": [1115, 541]},
+       {"kind": "dot", "xy": [1110, 669]},
+       {"kind": "star", "xy": [982, 673]},
+       {"kind": "dot", "xy": [875, 803]}
+     ]},
+    {"name": "Right inner arc", "color": "#b6e32e", "closed": false, "verts_per_segment": 1, "outer": false,
+     "points": [
+       {"kind": "dot", "xy": [1024, 485]},
+       {"kind": "star", "xy": [1007, 541]},
+       {"kind": "dot", "xy": [1024, 597]}
+     ]},
+    {"name": "Right strip line", "color": "#00d4ff", "closed": false, "verts_per_segment": 1, "migrate_from": [{"name": "Right strip star", "index_map": [1]}], "outer": false,
+     "points": [
+       {"kind": "dot", "xy": [1166.9, 409.7]},
+       {"kind": "star", "xy": [1172, 541]},
+       {"kind": "dot", "xy": [1166.9, 672.3]}
+     ]}
+  ]
+}

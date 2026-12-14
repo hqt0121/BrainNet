@@ -1,0 +1,16 @@
+{
+  "n_samples": 23,
+  "auto_orient": false,
+  "mve_px": 26.678497397381328,
+  "p95_px": 61.5397309013035,
+  "mean_shape_baseline_mve_px": 77.42797810098399,
+  "orient_acc": 0.9565217391304348,
+  "median_mve_px": 25.66513442993164,
+  "worst_samples": [
+    "Patient00710_Plane3_3_of_6",
+    "Patient00776_Plane3_3_of_6",
+    "Patient00930_Plane3_3_of_6",
+    "Patient00715_Plane3_2_of_2",
+    "Patient00843_Plane3_4_of_6"
+  ]
+}

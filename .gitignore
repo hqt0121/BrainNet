@@ -1,0 +1,12 @@
+# Data and test images (not uploaded)
+/Data/
+/Test
+
+# PyCharm settings
+/.idea/
+
+# Test results in Result/ (any experiment folder: Result/exp1/..., Result/exp2/...)
+/Result/**/test_folder/
+/Result/**/test_fixed/
+# train.py writes the test run at the end of training here (it used to be called test_fixed)
+/Result/**/train_test/
