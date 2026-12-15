@@ -1,6 +1,7 @@
-"""Inference: python predict.py --ckpt runs/exp1/best.pt --input some_dir_or_image [--out folder]
+"""Inference: python UNet\\predict.py [--ckpt Result\\exp1\\best.pt] [--input some_dir_or_image] [--out folder]
 
-Default output folder: <result-dir>/<experiment>/predictions, e.g. D:\\BrainNet\\Result\\exp1\\predictions
+Defaults (all relative to the BrainNet folder, the parent of the folder this file is in): --ckpt Result/exp1/best.pt,
+--input Test, output folder <result-dir>/<experiment>/predictions, e.g. Result/exp1/predictions
 (<experiment> = name of the folder that holds the checkpoint).
 
 Mirrored images are detected automatically (--orient auto), flipped back for the mesh network, and the mesh is
@@ -20,16 +21,14 @@ from PIL import ImageDraw
 
 import geometry as G
 from data import normalize_image
-from evaluate import DEFAULT_RESULT_DIR, result_folder
+from evaluate import DEFAULT_CKPT, DEFAULT_RESULT_DIR, ROOT, result_folder
 from model import load_checkpoint
-
-HERE = Path(__file__).resolve().parent
 
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--ckpt", default=str(HERE / "runs" / "exp1" / "best.pt"))
-    p.add_argument("--input", default=r"D:\BrainNet\test", help="an image or a folder of images")
+    p.add_argument("--ckpt", default=DEFAULT_CKPT)
+    p.add_argument("--input", default=str(ROOT / "Test"), help="an image or a folder of images")
     p.add_argument("--result-dir", default=DEFAULT_RESULT_DIR,
                    help="root folder of all test results (default: %(default)s)")
     p.add_argument("--out", help="output folder (default: <result-dir>/<experiment>/predictions)")

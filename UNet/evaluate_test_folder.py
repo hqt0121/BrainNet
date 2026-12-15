@@ -1,7 +1,8 @@
-"""Test a trained model on every image in a folder (default: D:\\BrainNet\\Test). Run it from PyCharm: edit the
+"""Test a trained model on every image in a folder (default: the Test folder). Run it from PyCharm: edit the
 SETTINGS block, then right-click -> Run. No command-line arguments are needed.
 
-Put this file in D:\\BrainNet\\UNet (next to model.py, geometry.py, data.py).
+Put this file in the UNet folder of the project (next to model.py, geometry.py, data.py). All default paths are
+relative to the BrainNet folder (the parent of the UNet folder), so the project can live anywhere.
 
 The images in the test folder have NO ground-truth annotation, so a pixel error cannot be computed for them.
 The program therefore reports
@@ -11,9 +12,11 @@ The program therefore reports
      same structure in the model's own segmentation output (seg_dist_px; small = both outputs agree),
   4. a calibration of these scores on held-out images that DO have ground truth (the val/test split of the
      training data), including how well the score tracks the real error there, so you can judge how far to trust it,
-  5. the real err
-  or (mve_px, p95_px) for every test-folder image that has an annotation: annotate some of the
+  5. the real error (mve_px, p95_px) for every test-folder image that has an annotation: annotate some of the
      images with unet_annotator.py (export folder <TEST_DIR>\\unet_data, or set GT_DIR) and run again.
+
+All results go to <RESULT_DIR>\\<experiment>\\test_folder, e.g. Result\\exp1\\test_folder, where <experiment> is the name
+of the checkpoint's folder (Result\\exp1\\best.pt -> exp1). Result\\result_viewer.py reads from there.
 """
 import csv
 import json
@@ -27,12 +30,15 @@ import geometry as G
 from data import find_pairs, normalize_image
 from model import load_checkpoint
 
+ROOT = Path(__file__).resolve().parent.parent   # the BrainNet folder (this file lives in BrainNet\UNet)
+
 # =================================== SETTINGS (edit only this block) ===================================
-TEST_DIR = r"D:\BrainNet\Test"                                        # images to test (jpg/png/...)
-CKPT = r"D:\BrainNet\UNet\runs\exp1\best.pt"                          # trained model
-TRAIN_DATA_DIR = r"D:\BrainNet\Data\FETAL_PLANES_ZENODO\unet_data_fixed"  # orientation-fixed training data
+# Paths are relative to ROOT by default; you can also write any other path, e.g. r"E:\data\Test".
+TEST_DIR = ROOT / "Test"                                              # images to test (jpg/png/...)
+CKPT = ROOT / "Result" / "exp1" / "best.pt"                           # trained model
+TRAIN_DATA_DIR = ROOT / "Data" / "FETAL_PLANES_ZENODO" / "unet_data_fixed"  # orientation-fixed training data
                                                                       # (topology + held-out images for calibration)
-RESULT_DIR = r"D:\BrainNet\Result"                                    # root folder of all test results
+RESULT_DIR = ROOT / "Result"                                          # root folder of all test results
 OUT_DIR = None           # None = <RESULT_DIR>\<experiment>\test_folder (experiment = checkpoint folder name)
 GT_DIR = None            # annotator export of the test images (images\, meshes\); None = <TEST_DIR>\unet_data
 ORIENT = "auto"          # "auto" = detect mirrored images, "normal" / "mirrored" = force for every image
@@ -41,8 +47,6 @@ MIN_ORIENT_MARGIN = 0.5  # ... or if the orientation margin (see below) is small
 MAKE_SHEETS = True       # contact sheets with 30 images each, worst first
 SHEET_THUMB_WIDTH = 320
 # ========================================================================================================
-
-HERE = Path(__file__).resolve().parent
 
 
 # ------------------------------------------------------------------------------------------- helpers

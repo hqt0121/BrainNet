@@ -1,20 +1,20 @@
 """Evaluate a trained checkpoint on labelled data (images + meshes in the annotator's export format).
 
-Typical uses
+Typical uses (run from the BrainNet folder; all default paths are relative to it, see DEFAULT_* below)
     # 1. held-out test split of the orientation-fixed training data (the same test that train.py runs at the end;
     #    train.py writes it to <result-dir>/<experiment>/train_test, this command to <result-dir>/<experiment>/eval_test)
-    python evaluate.py --ckpt runs/exp1/best.pt --data D:\\BrainNet\\Data\\FETAL_PLANES_ZENODO\\unet_data_fixed
+    python UNet\\evaluate.py --ckpt Result\\exp1\\best.pt --data Data\\FETAL_PLANES_ZENODO\\unet_data_fixed
 
     # 2. end-to-end test on the ORIGINAL, un-fixed export: the model must find out by itself which images are
     #    mirrored (same test samples, original orientation)
-    python evaluate.py --ckpt runs/exp1/best.pt --data D:\\BrainNet\\Data\\FETAL_PLANES_ZENODO\\unet_data --auto-orient
+    python UNet\\evaluate.py --ckpt Result\\exp1\\best.pt --data Data\\FETAL_PLANES_ZENODO\\unet_data --auto-orient
 
     # 3. any other labelled folder (e.g. images you annotated later): use all of its samples
-    python evaluate.py --ckpt runs/exp1/best.pt --data D:\\BrainNet\\test_gt\\unet_data --split all --auto-orient
+    python UNet\\evaluate.py --ckpt Result\\exp1\\best.pt --data Test\\unet_data --split all --auto-orient
 
-Outputs (in --out, default <result-dir>/<experiment>/eval_<split>[_auto], e.g. D:\\BrainNet\\Result\\exp1\\eval_test):
+Outputs (in --out, default <result-dir>/<experiment>/eval_<split>[_auto], e.g. Result\\exp1\\eval_test):
 metrics.json, per_sample.csv, overlays/*.png (green = ground truth, red = prediction).
-<experiment> is the name of the folder that holds the checkpoint (runs/exp1/best.pt -> exp1).
+<experiment> is the name of the folder that holds the checkpoint (Result/exp1/best.pt -> exp1).
 """
 import argparse
 import csv
@@ -32,8 +32,10 @@ from losses import metrics
 from model import load_checkpoint
 
 HERE = Path(__file__).resolve().parent
-DEFAULT_DATA = r"D:\BrainNet\Data\FETAL_PLANES_ZENODO\unet_data_fixed"
-DEFAULT_RESULT_DIR = r"D:\BrainNet\Result"   # all test results are collected here, one sub-folder per experiment
+ROOT = HERE.parent          # the BrainNet folder (this file lives in BrainNet\UNet): all default paths are relative to it
+DEFAULT_DATA = str(ROOT / "Data" / "FETAL_PLANES_ZENODO" / "unet_data_fixed")   # orientation-fixed training data
+DEFAULT_RESULT_DIR = str(ROOT / "Result")        # all results are collected here, one sub-folder per experiment
+DEFAULT_CKPT = str(ROOT / "Result" / "exp1" / "best.pt")
 ORIENT_GROUP = "Left short line"   # landmarks #1 and #2 are the first two vertices of this group
 
 
@@ -152,7 +154,7 @@ def run_test(model, pairs, topo, size, device, out_dir, auto_orient=False, pair=
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--ckpt", default=str(HERE / "runs" / "exp1" / "best.pt"))
+    ap.add_argument("--ckpt", default=DEFAULT_CKPT)
     ap.add_argument("--data", default=DEFAULT_DATA, help="folder with images/, meshes/, topology.json")
     ap.add_argument("--split", default="test", choices=["test", "val", "train", "all"])
     ap.add_argument("--split-file", help="split.json written by train.py (default: next to the checkpoint)")

@@ -24,8 +24,11 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+ROOT = Path(__file__).resolve().parent.parent   # the BrainNet folder (this file lives in BrainNet\Label)
+
 # ================================ SETTINGS (edit only this block) ================================
-DATA_DIR = r"D:\BrainNet\Data\FETAL_PLANES_ZENODO\unet_data"  # folder exported by the annotator (images\, meshes\, topology.json)
+# Paths are relative to ROOT by default; you can also write any other path, e.g. r"E:\data\unet_data".
+DATA_DIR = ROOT / "Data" / "FETAL_PLANES_ZENODO" / "unet_data"  # folder exported by the annotator (images\, meshes\, topology.json)
 OUT_DIR = None          # output folder; None = DATA_DIR + "_fixed", i.e. ...\unet_data_fixed
 DRY_RUN = False         # True = only count and report, write no data files
 SAVE_PREVIEW = True     # True = save "before | after" images of flipped samples to OUT_DIR\flip_preview

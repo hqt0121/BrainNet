@@ -1,15 +1,16 @@
-"""Training: python train.py --data <orientation-fixed dataset> --out runs/exp1
+"""Training: python UNet\\train.py [--data <orientation-fixed dataset>] [--out Result\\exp1]
 
-Run fix_flipped_pycharm.py (or fix_flipped.py) first, so that every training sample has the same left-right
-orientation, then point --data at the fixed folder (default below).
+Run Label/fix_flipped.py first, so that every training sample has the same left-right orientation, then point
+--data at the fixed folder (the default is Data/FETAL_PLANES_ZENODO/unet_data_fixed). All default paths are
+relative to the BrainNet folder (the parent of the folder this file is in), see DEFAULT_* in evaluate.py.
 
 Besides the mesh itself, the network learns to tell whether an image is mirrored: each training image is
 randomly mirrored (probability --mirror-prob); the orientation head must recognise it, the mesh losses are
 computed on the un-mirrored images only. predict.py / evaluate.py use this head to flip mirrored images back.
 
 Where things go
-    --out         (default UNet/runs/exp1)                 checkpoints (best.pt, last.pt) and split.json
-    --result-dir  (default D:\\BrainNet\\Result)            test results: <result-dir>/<experiment>/train_test
+    --out         (default Result/exp1)                    checkpoints (best.pt, last.pt) and split.json
+    --result-dir  (default Result)                         test results: <result-dir>/<experiment>/train_test
                                                            (metrics.json, per_sample.csv, overlays/), where
                                                            <experiment> is the name of the --out folder (exp1)
 """
@@ -28,12 +29,9 @@ from torch.utils.data import DataLoader
 import geometry as G
 from data import (UltrasoundMeshDataset, check_topology, find_pairs, mean_template,
                   split_by_subject)
-from evaluate import DEFAULT_RESULT_DIR, landmark_pair, mirrored_flags, result_folder, run_test
+from evaluate import DEFAULT_DATA, DEFAULT_RESULT_DIR, landmark_pair, mirrored_flags, result_folder, run_test
 from losses import metrics, total_loss
 from model import Image2Mesh
-
-HERE = Path(__file__).resolve().parent
-DEFAULT_DATA = r"D:\BrainNet\Data\FETAL_PLANES_ZENODO\unet_data_fixed"
 
 
 def seed_worker(_):
@@ -86,7 +84,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--data", default=DEFAULT_DATA, help="folder with images/, meshes/, topology.json")
     p.add_argument("--topology", help="default: <data>/topology.json")
-    p.add_argument("--out", default=str(HERE / "runs" / "exp1"), help="checkpoints and split.json")
+    p.add_argument("--out", default=str(Path(DEFAULT_RESULT_DIR) / "exp1"), help="checkpoints and split.json")
     p.add_argument("--result-dir", default=DEFAULT_RESULT_DIR,
                    help="root folder of the test results; they go to <result-dir>/<experiment>/train_test "
                         "(default: %(default)s)")

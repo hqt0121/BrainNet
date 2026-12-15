@@ -1,7 +1,8 @@
 r"""
 result_viewer.py - browse the UNet mesh predictions on the test images.
 
-Put this file in  D:\BrainNet\Result\  and run it from PyCharm (right click -> Run). No arguments.
+Put this file in the Result folder of the project and run it from PyCharm (right click -> Run). No arguments.
+All default paths are relative to the BrainNet folder (the parent of the Result folder), so the project can live anywhere.
 
 For every image in TEST_DIR that has a predicted mesh, the window shows the image with the mesh on top.
   * Structures : tick the structures you want to see (Brain Outline = everything, Brain Boundary, Cavum Septum
@@ -20,15 +21,21 @@ For every image in TEST_DIR that has a predicted mesh, the window shows the imag
 Needs only numpy and Pillow (the same as the annotator).
 """
 
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
+ROOT = HERE.parent         # the BrainNet folder (this file lives in BrainNet\Result)
+
 # ======================================================================================================
 # SETTINGS - edit these, then run the file
+# Paths are relative to ROOT by default; you can also write any other path, e.g. r"E:\data\Test".
 # ======================================================================================================
-TEST_DIR = r"D:\BrainNet\test"                         # the jpg images
-RUN_DIR = r"D:\BrainNet\Result\exp1\test_folder"        # output folder of evaluate_test_folder.py
+TEST_DIR = ROOT / "Test"                                   # the jpg images
+RUN_DIR = ROOT / "Result" / "exp1" / "test_folder"         # output folder of evaluate_test_folder.py
 PRED_DIR = None            # folder with <image name>.npy meshes; None -> RUN_DIR\pred_meshes
-                           # (D:\BrainNet\Result\exp1\predictions, written by predict.py, works too)
+                           # (Result\exp1\predictions, written by predict.py, works too)
 RESULTS_CSV = None         # None -> RUN_DIR\test_folder_results.csv (optional: only for the info line / sorting)
-TOPOLOGY = r"D:\BrainNet\Data\FETAL_PLANES_ZENODO\unet_data_fixed\topology.json"
+TOPOLOGY = ROOT / "Data" / "FETAL_PLANES_ZENODO" / "unet_data_fixed" / "topology.json"
 TRIANGULATION = None       # None -> triangulation.json in the same folder as TOPOLOGY
 
 HIDE_UNCONNECTED_OUTLINE_POINTS = True   # remove the purple (Brain outline) points that are a corner of no triangle;
@@ -67,7 +74,6 @@ import math
 import re
 import sys
 from dataclasses import dataclass, field
-from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageTk
@@ -79,7 +85,6 @@ import tkinter.font as tkfont
 RES = getattr(Image, "Resampling", Image)
 TRANSFORM = getattr(Image, "Transform", Image)
 
-HERE = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
 IMAGE_EXT = (".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff")
 SS = 2                                    # supersampling factor of the overlay (smooth lines)
 BG_COLOR = (16, 19, 24)
